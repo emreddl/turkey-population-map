@@ -5,6 +5,18 @@ A static Leaflet web map for the GeoWeb (KGM/GW-E) semester project at the Unive
 **Live application:** https://emreddl.github.io/turkey-population-map/  
 **Source repository:** https://github.com/emreddl/turkey-population-map
 
+## Course submission alignment
+
+This project is prepared for **KGM/GW – GeoWeb** at the University of West Bohemia (Západočeská univerzita v Plzni), Faculty of Applied Sciences, Department of Geomatics. The official semestral-project brief requires a running web-map demo, spatial datasets from different sources, appropriate cartographic visualisation, interactive functionality, and 3–5 A4 pages documenting the problem, technology and solution.
+
+- The running demo is published at the live-application link above.
+- TÜİK population data, OSM-derived administrative boundaries and Natural Earth context provide documented spatial sources.
+- Fixed thematic classes, graduated colour values, labels, scale information and explicit legends provide the cartographic treatment.
+- Search, period selection, layer switching, province/district drill-down, hover details, charts and exports provide interaction.
+- `draft-report.pdf` is a three-page A4 draft covering the problem, technology, implementation, validation and limitations.
+
+The remaining administrative requirement is mentor review followed by lecturer acceptance (double OK). The official brief states that mentor approval must be obtained at least three days before the examination date: https://courseware.zcu.cz/portal/studium/courseware/kgm/gw/samostatna-prace.html
+
 ## Run locally
 
 Open `index.html` directly in a browser, or run it through a local HTTP server:
@@ -88,7 +100,7 @@ python3 scripts/validate_data.py
 PASS: 81 provinces × 19 years and 973 districts × 2 TÜİK ADNKS years, matching local geometries
 ```
 
-The latest test also loaded the app with a local HTTP server, confirmed both 19-option year controls, searched for `istanbul`, selected it, updated the comparison period to 2015–2025, and confirmed its detail card and trend chart.
+The latest tests loaded the live GitHub Pages application in Chromium, Firefox and WebKit. Desktop Chromium confirmed layer switching, İstanbul search and details; Firefox confirmed Ankara search and all 81 labels; 390 × 844 mobile Chromium and WebKit confirmed responsive stacking, map controls, layer switching, 81 labels and no horizontal overflow. All tested engines reported zero console errors.
 
 ## Files
 

@@ -1,6 +1,12 @@
 # Interactive Population Map of Türkiye (2007–2025)
 
-**DRAFT · GeoWeb semester project · 27 November 2026**
+**DRAFT · Semestral project documentation · 28 November 2026**
+
+**Student:** Emre Deliosmanoglu  
+**University:** University of West Bohemia (Západočeská univerzita v Plzni)  
+**Faculty / department:** Faculty of Applied Sciences · Department of Geomatics  
+**Course:** KGM/GW · GeoWeb  
+**Course guarantor:** Ing. Michal Kepka, Ph.D.
 
 **Live application:** https://emreddl.github.io/turkey-population-map/  
 **Source repository:** https://github.com/emreddl/turkey-population-map
@@ -10,6 +16,8 @@
 This client-side Web GIS compares recorded population across all 81 provinces of Türkiye and provides a 973-district drill-down for 2024–2025. It addresses three questions: where population increased or declined, how the answer changes with the chosen time period and indicator, and how population is distributed relative to mapped area. The application is deliberately static: HTML, CSS, JavaScript, Leaflet, Chart.js and local data files are sufficient, so no API key, database or runtime statistical service is required.
 
 The interface offers cumulative percentage change, absolute population change, compound annualised change and population density as mutually exclusive layers in an expandable map control. A compact badge identifies the active layer, hover cards expose the current value and population, and non-selected areas are visually subdued after selection. Search, automatic scale-dependent district switching, charts, a scale bar, methodology notes, and CSV/PNG export support both exploration and presentation.
+
+The official KGM/GW semestral-project brief requires a running web-map demo, spatial data from different sources, appropriate cartographic methods, interactive features and 3–5 A4 pages describing the problem, technology and solution. This project and document are structured to provide those deliverables.
 
 ## 2. Data sources and reproducibility
 
@@ -52,7 +60,7 @@ CSV export contains every feature in the active layer with level, province, dist
 
 The final dataset validation passed: **81 provinces × 19 years and 973 districts × two years**, with matching local geometries and complete area coverage. JavaScript syntax and the official-CSV preparation script were checked locally.
 
-Browser tests used a local HTTP server and a real Chromium session. They confirmed all 81 province labels, a metric scale bar, four mutually exclusive map-layer options, İstanbul search and detail values, 39 İstanbul district labels, disabled district-year controls, return-to-province navigation, and zero console errors. CSV files were downloaded and inspected in both province and district modes; the district export retained names such as İstanbul and Adalar. PNG export produced a valid, correctly aligned 1600 × 1000 RGBA image with per-area numeric values, an explanatory legend and a source note.
+Browser tests used the live GitHub Pages deployment in Chromium, Firefox and WebKit. Desktop Chromium confirmed all 81 province labels, the four map layers, İstanbul search and density details. Firefox confirmed all labels and Ankara search. Mobile Chromium and WebKit at 390 × 844 confirmed responsive stacking, usable layer controls, correct 405-pixel map height and no horizontal overflow; WebKit also switched to the absolute-change layer successfully. All tested engines reported zero console errors. CSV files were downloaded and inspected in both province and district modes; the district export retained names such as İstanbul and Adalar. PNG export produced a valid, correctly aligned 1600 × 1000 RGBA image with per-area numeric values, an explanatory legend and a source note.
 
 The default İstanbul 2007–2025 result provides a calculation check: 12,573,836 to 15,754,053, an absolute change of +3,180,217, cumulative change of +25.29%, and annualised change of +1.26% per year.
 
@@ -62,9 +70,12 @@ Recorded population change does not by itself identify migration, births, deaths
 
 Within these limits, the application demonstrates a defensible Web GIS workflow: explicit provenance, reproducible raw-data support, validated joins, multiple interpretable indicator layers, scale-aware interaction and reusable outputs. Its local-first architecture is portable for classroom assessment while the methodology panel and report make assumptions visible instead of hiding them.
 
+The running demo and three-page documentation satisfy the technical submission format stated in the public KGM/GW brief. Formal completion still requires project-mentor review at least three days before the examination and subsequent lecturer acceptance; these approvals are administrative steps outside the application itself.
+
 ## References
 
 1. Türkiye İstatistik Kurumu (TÜİK), ADNKS Data Browser and Bulk Download: https://veriportali.tuik.gov.tr/tr/databrowser/tuik/TR,DF_ADNKS_T27,1.1 and https://veriportali.tuik.gov.tr/tr/bulk-download (accessed 26 November 2026).
 2. topografya/veri, population indicators and administrative topology: https://github.com/topografya/veri.
 3. OpenStreetMap contributors, Open Database License 1.0: https://opendatacommons.org/licenses/odbl/1-0/.
 4. Natural Earth, Admin 0 Countries, 1:10m cultural vectors: https://www.naturalearthdata.com/.
+5. University of West Bohemia, KGM/GW GeoWeb semestral-project requirements: https://courseware.zcu.cz/portal/studium/courseware/kgm/gw/samostatna-prace.html.
