@@ -1,0 +1,8 @@
+.DS_Store
+.playwright-cli/
+.vscode/
+tmp/
+output/
+scripts/__pycache__/
+*.pyc
+

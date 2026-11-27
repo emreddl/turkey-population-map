@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive provincial population change map of Türkiye, 2007–2025.">
+  <link rel="icon" href="data:,">
+  <title>Türkiye Population Change | GeoWeb</title>
+  <link rel="stylesheet" href="lib/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <h1>Population change across Türkiye</h1>
+      <p class="subtitle">Compare provincial ADNKS populations from 2007 to 2025.</p>
+    </div>
+    <div class="header-actions">
+      <button id="back-to-provinces" class="button secondary is-hidden" type="button">Back to provinces</button>
+      <button id="reset-view" class="button secondary" type="button" title="Fit all 81 provinces in the map">Reset map view</button>
+    </div>
+  </header>
+
+  <main class="app-layout">
+    <section class="map-section" aria-label="Population change map">
+      <div id="map" aria-label="Interactive map of Türkiye provinces"></div>
+      <div id="map-status" class="map-status" role="status">Loading local geographic and population data…</div>
+    </section>
+
+    <aside class="side-panel" aria-label="Map controls and province information">
+      <section class="panel-section controls">
+        <h2>Comparison period</h2>
+        <div class="year-grid">
+          <label>Start year
+            <select id="start-year" aria-label="Start year"></select>
+          </label>
+          <label>End year
+            <select id="end-year" aria-label="End year"></select>
+          </label>
+        </div>
+        <p id="period-error" class="form-message" aria-live="polite"></p>
+      </section>
+
+      <section class="panel-section search-section">
+        <label for="province-search">Find a province</label>
+        <div class="search-row">
+          <input id="province-search" list="province-options" type="search" placeholder="e.g., İstanbul" autocomplete="off">
+          <datalist id="province-options"></datalist>
+          <button id="search-button" class="button" type="button">Find</button>
+        </div>
+        <p class="helper">Search is case-insensitive and supports Turkish characters.</p>
+      </section>
+
+      <section class="panel-section legend-section" aria-labelledby="legend-heading">
+        <h2 id="legend-heading">Population change (%)</h2>
+        <p id="view-summary" class="view-summary">2007–2025 · 81 provinces · Cumulative change</p>
+        <p id="legend-helper" class="helper">Cumulative change over the selected period.</p>
+        <div id="legend" class="legend" aria-label="Map legend"></div>
+      </section>
+
+      <section class="panel-section export-section">
+        <h2>Export current view</h2>
+        <div class="export-row">
+          <button id="export-csv" class="button" type="button">Download CSV</button>
+          <button id="export-png" class="button" type="button">Download PNG</button>
+        </div>
+        <p class="helper">Exports the active province or district layer and selected period.</p>
+      </section>
+
+      <section class="panel-section province-section" aria-live="polite">
+        <h2>Selected province</h2>
+        <div id="province-details" class="empty-state">Click a province or use search to inspect its population trend.</div>
+        <div class="chart-wrap"><canvas id="trend-chart" aria-label="Annual population trend chart" role="img"></canvas></div>
+      </section>
+
+      <section class="panel-section source-section">
+        <h2>Data sources &amp; limits</h2>
+        <p><strong>Population:</strong> TÜİK, Address-Based Population Registration System (ADNKS), provincial data 2007–2025; district data 2024–2025.</p>
+        <p><strong>Density:</strong> population divided by the matching OSM-derived boundary area (km²).</p>
+        <p><strong>Boundaries:</strong> topografya/veri, derived from © OpenStreetMap contributors under <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>.</p>
+        <p>Boundaries are current, simplified EPSG:4326 geometries and are not a reconstruction of historical administrative boundaries. District boundaries are OSM-derived, not official cadastral boundaries.</p>
+        <details class="methodology">
+          <summary>How values are calculated</summary>
+          <p><strong>Cumulative change:</strong> (end − start) / start × 100.</p>
+          <p><strong>Annualised change:</strong> ((end / start)<sup>1 / years</sup> − 1) × 100.</p>
+          <p><strong>Density:</strong> end-year population / OSM-derived polygon area in km². It is an analytical estimate, not an official TÜİK area statistic.</p>
+          <p>Fixed classes keep colours comparable when the period changes. Population change describes recorded change; it does not identify a demographic cause.</p>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <footer>Source attribution: TÜİK ADNKS; boundary derivative: topografya/veri / OpenStreetMap contributors.</footer>
+  <script src="lib/leaflet.js"></script>
+  <script src="lib/chart.umd.js"></script>
+  <script src="data/world-geography.js"></script>
+  <script src="data/world-borders.js"></script>
+  <script src="data/local-data.js"></script>
+  <script src="app.js?v=20261127-2"></script>
+</body>
+</html>
