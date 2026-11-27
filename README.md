@@ -31,7 +31,7 @@ The local background uses nearby land geometry and subtle country borders from N
 - Lets the user open a selected province's district layer. The local TÜİK district series covers 2024 and 2025, so the application sets that comparison period automatically and shows permanent district labels.
 - Provides a population-density indicator for both provinces and districts. Density uses the selected end-year population divided by the matching OSM-derived geodesic boundary area in km².
 - Shows a metric scale bar and an expandable explanation of formulas and limitations.
-- Exports the active province/district table as UTF-8 CSV and a presentation-ready 1600 × 1000 PNG with a title, period, indicator explanation, legend and data-source attribution.
+- Exports the active province/district table as UTF-8 CSV and a presentation-ready 1600 × 1000 PNG with a title, period, per-area numeric values, indicator explanation, legend and data-source attribution.
 
 ## Data and provenance
 

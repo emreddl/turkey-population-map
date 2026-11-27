@@ -315,10 +315,21 @@
     return '';
   }
   function exportDescription() {
-    if (indicator === 'density') return 'Colour shows end-year population per square kilometre; darker green means greater density.';
-    if (indicator === 'absolute') return 'Colour shows the population gained or lost between the selected years.';
-    if (indicator === 'annualized') return 'Colour shows the compound average population change per year.';
-    return 'Colour shows cumulative population change; green indicates growth and red indicates decline.';
+    if (indicator === 'density') return 'Colour and numeric labels show end-year population per square kilometre; darker green means greater density.';
+    if (indicator === 'absolute') return 'Colour and numeric labels show the population gained or lost between the selected years.';
+    if (indicator === 'annualized') return 'Colour and numeric labels show the compound average population change per year.';
+    return 'Colour and numeric labels show cumulative population change; green indicates growth and red indicates decline.';
+  }
+  function exportMetric(feature) {
+    const summary = statsForFeature(feature);
+    if (!summary) return 'No data';
+    if (indicator === 'density') {
+      const value = densityForFeature(feature);
+      return Number.isFinite(value) ? `${number(Math.round(value))}/km²` : 'No data';
+    }
+    if (indicator === 'absolute') return signedNumber(summary.difference);
+    if (indicator === 'annualized') return `${percent(summary.annualized)}/yr`;
+    return percent(summary.percent);
   }
   function wrappedSvgText(value, x, y, maxCharacters = 34, lineHeight = 24) {
     const lines = [];
@@ -347,7 +358,8 @@
     const activeLabels = layers.map(layer => {
       const center = layer.getCenter ? layer.getCenter() : layer.getBounds().getCenter();
       const point = project(center.lat, center.lng);
-      return `<text class="area-label" x="${point.x.toFixed(1)}" y="${point.y.toFixed(1)}">${escapeXml(layer.feature.properties.name)}</text>`;
+      const x = point.x.toFixed(1), y = point.y.toFixed(1);
+      return `<text class="area-label" x="${x}" y="${y}"><tspan class="area-name" x="${x}" y="${y}">${escapeXml(layer.feature.properties.name)}</tspan><tspan class="area-value" x="${x}" dy="15">${escapeXml(exportMetric(layer.feature))}</tspan></text>`;
     }).join('');
     const contextLabels = GEOGRAPHY_LABELS.map(([name, lat, lon]) => {
       const point = project(lat, lon);
@@ -364,7 +376,7 @@
     }).join('');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
       <style>
-        text{font-family:Inter,Arial,sans-serif;fill:#152437}.title{font-size:38px;font-weight:800;fill:#f8fbfd}.subtitle{font-size:20px;fill:#d7e4ec}.meta{font-size:17px;font-weight:700;fill:#b9d7e8;letter-spacing:.5px}.area-label{font-size:${viewMode === 'districts' ? 13 : 15}px;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.context-label{font-size:15px;font-weight:700;text-anchor:middle;fill:#6f8388;letter-spacing:1px;opacity:.74}.panel-title{font-size:24px;font-weight:800}.panel-copy{font-size:16px;fill:#4e6070}.legend-row{font-size:17px;fill:#34495a}.source{font-size:14px;fill:#607083}.selected-outline{fill:none;stroke:#000;stroke-width:4;stroke-linejoin:round}.world{fill:#e7ede5}.borders{fill:none;stroke:#879c96;stroke-width:1.2;opacity:.9}
+        text{font-family:Inter,Arial,sans-serif;fill:#152437}.title{font-size:38px;font-weight:800;fill:#f8fbfd}.subtitle{font-size:20px;fill:#d7e4ec}.meta{font-size:17px;font-weight:700;fill:#b9d7e8;letter-spacing:.5px}.area-label{text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.area-name{font-size:${viewMode === 'districts' ? 12 : 14}px;font-weight:800}.area-value{font-size:${viewMode === 'districts' ? 10 : 12}px;font-weight:800;fill:#0c405d}.context-label{font-size:15px;font-weight:700;text-anchor:middle;fill:#6f8388;letter-spacing:1px;opacity:.74}.panel-title{font-size:24px;font-weight:800}.panel-copy{font-size:16px;fill:#4e6070}.legend-row{font-size:17px;fill:#34495a}.source{font-size:14px;fill:#607083}.selected-outline{fill:none;stroke:#000;stroke-width:4;stroke-linejoin:round}.world{fill:#e7ede5}.borders{fill:none;stroke:#879c96;stroke-width:1.2;opacity:.9}
       </style>
       <defs><clipPath id="map-clip"><rect x="0" y="${headerHeight}" width="${mapWidth}" height="${mapHeight}"/></clipPath></defs>
       <rect width="${width}" height="${height}" fill="#fff"/>
