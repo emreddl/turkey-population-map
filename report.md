@@ -3,6 +3,7 @@
 **DRAFT · Semestral project documentation · 28 November 2026**
 
 **Student:** Emre Deliosmanoglu  
+**Student number:** A26B0019PI  
 **University:** University of West Bohemia (Západočeská univerzita v Plzni)  
 **Faculty / department:** Faculty of Applied Sciences · Department of Geomatics  
 **Course:** KGM/GW · GeoWeb  
