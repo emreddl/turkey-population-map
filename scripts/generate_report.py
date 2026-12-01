@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render report.md as the polished A4 project report PDF."""
+"""Render report.md as the A4 draft project documentation."""
 import html
 import re
 from pathlib import Path
@@ -14,8 +14,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer
 
 ROOT = Path(__file__).parents[1]
-OUTPUT = ROOT / "output" / "pdf" / "turkiye-population-map-report.pdf"
-DRAFT_OUTPUT = ROOT / "draft-report.pdf"
+OUTPUT = ROOT / "draft-report.pdf"
 
 pdfmetrics.registerFont(TTFont("Arial", "/System/Library/Fonts/Supplemental/Arial.ttf"))
 pdfmetrics.registerFont(TTFont("Arial-Bold", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"))
@@ -77,11 +76,8 @@ def build():
         paragraph.append(stripped)
     flush()
 
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     doc = SimpleDocTemplate(str(OUTPUT), pagesize=A4, rightMargin=1.65 * cm, leftMargin=1.65 * cm, topMargin=1.55 * cm, bottomMargin=1.9 * cm, title="Interactive Population Map of Türkiye (2007–2025)", author="GeoWeb semester project")
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
-    (ROOT / "report.pdf").write_bytes(OUTPUT.read_bytes())
-    DRAFT_OUTPUT.write_bytes(OUTPUT.read_bytes())
     print(OUTPUT)
 
 

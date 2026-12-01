@@ -1,6 +1,6 @@
 # Interactive Population Change Map of Türkiye (2007–2025)
 
-A static Leaflet web map for the GeoWeb (KGM/GW-E) semester project at the University of West Bohemia. It visualizes cumulative population change in all 81 Turkish provinces between any two ADNKS years from 2007 through 2025, with a drill-down view for all 973 districts for 2024–2025.
+A static Leaflet web map for the GeoWeb (KGM/GW) semester project at the University of West Bohemia. It visualizes cumulative population change in all 81 Turkish provinces between any two ADNKS years from 2007 through 2025, with a drill-down view for all 973 districts for 2024–2025.
 
 **Live application:** https://emreddl.github.io/turkey-population-map/  
 **Source repository:** https://github.com/emreddl/turkey-population-map
@@ -117,7 +117,6 @@ scripts/prepare_data.py        Reproducible data conversion
 scripts/prepare_district_data.py Reproducible district-data conversion
 scripts/prepare_tuik_raw.py    Direct official TÜİK T16/T22 CSV conversion
 scripts/validate_data.py       Dataset integrity test
-report.pdf                     3–5 page English project report
 draft-report.pdf               Submission-ready draft copy of the project report
 ```
 
