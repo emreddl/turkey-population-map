@@ -106,10 +106,10 @@
   }
   function indicatorConfig() {
     const configs = {
-      percent: { heading: 'Population change (%)', helper: viewMode === 'districts' ? 'District change, 2024–2025.' : 'Cumulative change over the selected period.', palette: COLORS },
+      percent: { heading: 'Population change (%)', helper: 'Cumulative change over the selected period.', palette: COLORS },
       absolute: { heading: 'Absolute population change', helper: 'Green shows population gain, red shows loss; darker shades mean a larger absolute change.', palette: viewMode === 'districts' ? ABSOLUTE_DISTRICT_COLORS : ABSOLUTE_PROVINCE_COLORS },
       annualized: { heading: 'Annualised change (% per year)', helper: 'Compound annual rate, comparable across periods of different length.', palette: ANNUALISED_COLORS },
-      density: { heading: 'Population density (people/km²)', helper: viewMode === 'districts' ? '2025 district population per km².' : 'Selected end-year population per km².', palette: DENSITY_COLORS }
+      density: { heading: 'Population density (people/km²)', helper: 'Selected end-year population per km².', palette: DENSITY_COLORS }
     };
     return configs[indicator];
   }
@@ -212,8 +212,8 @@
   }
   function validPeriod() {
     const [start, end] = selectedYears();
-    const valid = end > start && (viewMode !== 'districts' || (start === 2024 && end === 2025));
-    elements.error.textContent = valid ? '' : (viewMode === 'districts' ? 'District data are available for 2024–2025 only.' : 'End year must be later than start year.');
+    const valid = end > start;
+    elements.error.textContent = valid ? '' : 'End year must be later than start year.';
     return valid;
   }
   function updateMap() {
@@ -238,16 +238,17 @@
     if (!summary) { elements.details.textContent = 'No data available for this province and period.'; return; }
     const trend = summary.difference === 0 ? '' : (summary.difference > 0 ? 'positive' : 'negative');
     const densityRow = indicator === 'density' ? `<dt>Density (${elements.end.value})</dt><dd>${number(Math.round(summary.end / densityAreas.provinces[selectedCode]))} people/km²</dd>` : '';
-    elements.details.innerHTML = `<h3 class="details-name">${province.name}</h3><dl class="details-grid"><dt>Population (${elements.start.value})</dt><dd>${number(summary.start)}</dd><dt>Population (${elements.end.value})</dt><dd>${number(summary.end)}</dd>${densityRow}<dt>Absolute change</dt><dd class="${trend}">${signedNumber(summary.difference)}</dd><dt>Cumulative change</dt><dd class="${trend}">${percent(summary.percent)}</dd><dt>Annualised change</dt><dd class="${trend}">${percent(summary.annualized)}</dd></dl><button id="show-districts" class="button district-button" type="button">Show districts (2024–2025)</button>`;
+    elements.details.innerHTML = `<h3 class="details-name">${province.name}</h3><dl class="details-grid"><dt>Population (${elements.start.value})</dt><dd>${number(summary.start)}</dd><dt>Population (${elements.end.value})</dt><dd>${number(summary.end)}</dd>${densityRow}<dt>Absolute change</dt><dd class="${trend}">${signedNumber(summary.difference)}</dd><dt>Cumulative change</dt><dd class="${trend}">${percent(summary.percent)}</dd><dt>Annualised change</dt><dd class="${trend}">${percent(summary.annualized)}</dd></dl><button id="show-districts" class="button district-button" type="button">Show districts</button>`;
     updateChart(province.name, province.values, years);
   }
   function updateDistrictDetails() {
     const selected = districtLayer.getLayers().find(layer => layer.feature.properties.code === selectedDistrictCode);
-    if (!selected) { elements.details.textContent = 'Click a district to inspect its 2024–2025 population change.'; return; }
+    if (!selected) { elements.details.textContent = 'Click a district to inspect its population change for the selected period.'; return; }
     const district = selected.feature.properties; const summary = districtStats(selected.feature);
+    if (!summary) { elements.details.textContent = `No district data are available for ${elements.start.value}–${elements.end.value}.`; return; }
     const trend = summary.difference === 0 ? '' : (summary.difference > 0 ? 'positive' : 'negative');
-    const densityRow = indicator === 'density' ? `<dt>Density (2025)</dt><dd>${number(Math.round(summary.end / densityAreas.districts[district.code]))} people/km²</dd>` : '';
-    elements.details.innerHTML = `<h3 class="details-name">${district.name}</h3><p class="helper">${district.provinceName} province · TÜİK district data</p><dl class="details-grid"><dt>Population (2024)</dt><dd>${number(summary.start)}</dd><dt>Population (2025)</dt><dd>${number(summary.end)}</dd>${densityRow}<dt>Absolute change</dt><dd class="${trend}">${signedNumber(summary.difference)}</dd><dt>Cumulative change</dt><dd class="${trend}">${percent(summary.percent)}</dd><dt>Annualised change</dt><dd class="${trend}">${percent(summary.annualized)}</dd></dl>`;
+    const densityRow = indicator === 'density' ? `<dt>Density (${elements.end.value})</dt><dd>${number(Math.round(summary.end / densityAreas.districts[district.code]))} people/km²</dd>` : '';
+    elements.details.innerHTML = `<h3 class="details-name">${district.name}</h3><p class="helper">${district.provinceName} province · TÜİK district data</p><dl class="details-grid"><dt>Population (${elements.start.value})</dt><dd>${number(summary.start)}</dd><dt>Population (${elements.end.value})</dt><dd>${number(summary.end)}</dd>${densityRow}<dt>Absolute change</dt><dd class="${trend}">${signedNumber(summary.difference)}</dd><dt>Cumulative change</dt><dd class="${trend}">${percent(summary.percent)}</dd><dt>Annualised change</dt><dd class="${trend}">${percent(summary.annualized)}</dd></dl>`;
     updateChart(district.name, district.values, districtYears);
   }
   function updateChart(name, values, timeline) {
@@ -257,6 +258,7 @@
   }
   function selectProvince(code, zoom) {
     if (viewMode === 'districts') returnToProvinces(false);
+    hoveredProvinceCode = null;
     selectedCode = code; updateMap();
     const layer = provinceLayer.getLayers().find(item => item.feature.properties.code === code);
     if (zoom && layer) map.fitBounds(layer.getBounds(), { padding: [28, 28], maxZoom: 7 });
@@ -274,8 +276,6 @@
     selectedCode = code; selectedDistrictCode = null; viewMode = 'districts';
     hoveredProvinceCode = null;
     selectionOutline.clearLayers(); hoverOutline.clearLayers();
-    elements.start.value = 2024; elements.end.value = 2025;
-    elements.start.disabled = true; elements.end.disabled = true;
     if (trendChart) { trendChart.destroy(); trendChart = null; }
     provinceLayer.remove();
     districtLayer = L.geoJSON(districts, { filter: feature => feature.properties.provinceCode === code, style: baseStyle, onEachFeature: (feature, layer) => {
@@ -288,13 +288,12 @@
       map.once('moveend', () => { districtFitInProgress = false; });
       map.fitBounds(districtLayer.getBounds(), { padding: [28, 28], maxZoom: 9 });
     }
-    elements.details.textContent = 'Click a district to inspect its 2024–2025 population change.'; updateMap();
+    elements.details.textContent = 'Click a district to inspect its population change for the selected period.'; updateMap();
   }
   function returnToProvinces(zoom = true) {
     if (viewMode !== 'districts') return;
     map.removeLayer(districtLayer); districtLayer = null; selectedDistrictCode = null; viewMode = 'provinces'; provinceLayer.addTo(map);
     clearHover();
-    elements.start.disabled = false; elements.end.disabled = false;
     elements.back.classList.add('is-hidden'); updateLegend();
     if (zoom) map.fitBounds(initialBounds, { padding: [18, 18] });
     updateMap();
@@ -473,7 +472,12 @@
     // A square-root scale keeps small provinces reachable while preventing
     // tiny visible fragments from triggering a transition (2.5%–20%).
     const ratio = Math.max(0, (provinceAreas.get(code) || 0) / largestProvinceArea);
-    return Math.max(0.025, Math.min(0.2, 0.2 * Math.sqrt(ratio)));
+    const calculated = Math.max(0.025, Math.min(0.2, 0.2 * Math.sqrt(ratio)));
+    // The two largest inland provinces otherwise fill the viewport before all
+    // their districts can be seen together. Their earlier thresholds preserve
+    // the same area-based rule while keeping the district overview usable.
+    const largeProvinceThresholds = { '06': 0.12, '42': 0.11 };
+    return largeProvinceThresholds[code] ?? calculated;
   }
   function visibleProvinceArea(layer, size) {
     const geometry = layer.feature.geometry;
@@ -510,13 +514,11 @@
       if (area < size.x * size.y * districtThreshold(selectedCode)) returnToProvinces(false);
       return;
     }
-    // Prefer the province under the pointer; otherwise use the selected one.
-    // Its position relative to the map centre must not affect the decision.
-    const candidateCode = hoveredProvinceCode || selectedCode;
-    const match = provinceLayer.getLayers().find(layer => {
-      if (!candidateCode || layer.feature.properties.code !== candidateCode) return false;
-      return visibleProvinceArea(layer, size) > size.x * size.y * districtThreshold(candidateCode);
-    });
+    // Keep an explicit selection stable during animated zooms; if it is not
+    // ready to switch, the province under the pointer may still trigger it.
+    const candidateCodes = [...new Set([selectedCode, hoveredProvinceCode].filter(Boolean))];
+    const match = candidateCodes.map(code => provinceLayer.getLayers().find(layer => layer.feature.properties.code === code))
+      .find(layer => layer && visibleProvinceArea(layer, size) > size.x * size.y * districtThreshold(layer.feature.properties.code));
     if (match) showDistricts(match.feature.properties.code, false);
   }
   function updateMinimumZoom() {
@@ -616,7 +618,7 @@
     if (!window.mapLocalData) throw new Error('Local data file data/local-data.js could not be loaded.');
     const { boundaries, population: populationData, districts: districtData, densityAreas: densityAreaData } = window.mapLocalData;
     population = populationData; districts = districtData; densityAreas = densityAreaData; years = population.years; districtYears = districts.metadata.years;
-    if (boundaries.features.length !== 81 || Object.keys(population.provinces).length !== 81 || years.length !== 19 || districts.features.length !== 973 || districtYears.join(',') !== '2024,2025' || Object.keys(densityAreas.provinces).length !== 81 || Object.keys(densityAreas.districts).length !== 973) throw new Error('The local dataset failed its expected coverage check.');
+    if (boundaries.features.length !== 81 || Object.keys(population.provinces).length !== 81 || years.length !== 19 || districts.features.length !== 973 || districtYears.join(',') !== years.join(',') || Object.keys(densityAreas.provinces).length !== 81 || Object.keys(densityAreas.districts).length !== 973) throw new Error('The local dataset failed its expected coverage check.');
     populateControls(); initializeMap(boundaries); elements.status.textContent = '81 provinces · 973 districts · ADNKS population comparison'; elements.status.classList.add('ready');
   } catch (error) { console.error(error); elements.status.textContent = `Could not start map: ${error.message}`; }
 }());

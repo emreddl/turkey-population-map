@@ -1,6 +1,6 @@
 # Interactive Population Change Map of Türkiye (2007–2025)
 
-A static Leaflet web map for the GeoWeb (KGM/GW) semester project at the University of West Bohemia. It visualizes cumulative population change in all 81 Turkish provinces between any two ADNKS years from 2007 through 2025, with a drill-down view for all 973 districts for 2024–2025.
+A static Leaflet web map for the GeoWeb (KGM/GW) semester project at the University of West Bohemia. It visualizes population change in all 81 Turkish provinces and all 973 districts between any two available ADNKS years from 2007 through 2025.
 
 **Live application:** https://emreddl.github.io/turkey-population-map/  
 **Source repository:** https://github.com/emreddl/turkey-population-map
@@ -41,7 +41,8 @@ The local background uses nearby land geometry and subtle country borders from N
 - Uses fixed change classes. Positive bands are 0–10%, 10–20%, 20–30%, 30–40%, 40–50%, 50–60%, and ≥60%; green gets darker as the increase rises. Negative changes use contrasting red shades.
 - Uses graduated green and red classes for absolute population change as well. Province and district views have separate fixed breakpoints so their different population scales remain readable; darker shades indicate a larger gain or loss.
 - Provides Turkish-character-aware, case-insensitive province search, selected-province details, and an annual 2007–2025 Chart.js trend line.
-- Lets the user open a selected province's district layer. The local TÜİK district series covers 2024 and 2025, so the application sets that comparison period automatically and shows permanent district labels.
+- Lets the user open a selected province's district layer without locking the year controls. District colours, summaries, density and exports update for the chosen 2007–2025 period; unavailable pre-creation observations remain grey.
+- Switches from provinces to districts when a selected or hovered province occupies enough of the viewport. The threshold is based on province area, with earlier overview-preserving transitions for Ankara and Konya.
 - Provides a population-density indicator for both provinces and districts. Density uses the selected end-year population divided by the matching OSM-derived geodesic boundary area in km².
 - Shows a metric scale bar and an expandable explanation of formulas and limitations.
 - Exports the active province/district table as UTF-8 CSV and a presentation-ready 1600 × 1000 PNG with a title, period, per-area numeric values, indicator explanation, legend and data-source attribution.
@@ -70,7 +71,9 @@ python3 scripts/validate_data.py
 
 ### District population and boundaries
 
-`data/districts-2024-2025.geojson` contains **973 districts × two years**. The values were built from the published `topografya/veri` `nufus/gostergeler.json` derivative, which identifies the underlying official TÜİK ADNKS bulk-download tables **T22** (province/district centre, town and village population) and **T38** (annual population growth rate). This source provides district totals for 2024 and 2025 in its current publication. The district boundaries come from the matching simplified `sinirlar/ilce-sade.topo.json` layer; they are OSM-derived, WGS84 geometries under ODbL 1.0, not official cadastral boundaries.
+`data/districts-2007-2025.geojson` contains **973 districts and 18,251 published district-year values**. The historical series is attributed to TÜİK ADNKS (CIP/MEDAS) and is published with methodology and source notes by [TurkiyeMap](https://turkiyemap.org/en/sources). The overlapping 2024–2025 observations were checked exactly against the existing TÜİK T22/T38 derivative from `topografya/veri`. Nulls are kept where a district has no published value, commonly before its establishment; values are never estimated.
+
+District geometries come from the matching simplified `topografya/veri` boundary layer. They are OSM-derived, WGS84 geometries under ODbL 1.0, not official cadastral boundaries. The same current geometry is used for every year, so the map must not be read as a historical-boundary reconstruction.
 
 To recreate the local district layer after downloading the same two upstream files:
 
@@ -78,6 +81,7 @@ To recreate the local district layer after downloading the same two upstream fil
 python3 scripts/prepare_district_data.py \
   --population-source /path/to/gostergeler.json \
   --boundary-source /path/to/ilce-sade.topo.json
+node scripts/prepare_district_history.js
 ```
 
 ### Boundaries
@@ -95,10 +99,10 @@ python3 scripts/prepare_data.py \
 python3 scripts/validate_data.py
 ```
 
-`prepare_data.py` decodes the provincial source TopoJSON locally and rejects non-2007–2025 series, invalid annual values, duplicates, and mismatched code sets. `prepare_district_data.py` performs a complete province-plus-name join between the district statistic and boundary sources, including explicit handling for source spelling differences. `validate_data.py` checks the delivered files and reports:
+`prepare_data.py` decodes the provincial source TopoJSON locally and rejects non-2007–2025 series, invalid annual values, duplicates, and mismatched code sets. `prepare_district_data.py` builds the current two-year geometry/statistics snapshot. `prepare_district_history.js` joins the 2007–2025 CIP/MEDAS series and refuses to write if any 2024–2025 value differs from that snapshot. `validate_data.py` checks the delivered files and reports:
 
 ```text
-PASS: 81 provinces × 19 years and 973 districts × 2 TÜİK ADNKS years, matching local geometries
+PASS: 81 provinces × 19 years and 973 districts with 18251 published TÜİK ADNKS district-year values, matching local geometries
 ```
 
 The latest tests loaded the live GitHub Pages application in Chromium, Firefox and WebKit. Desktop Chromium confirmed layer switching, İstanbul search and details; Firefox confirmed Ankara search and all 81 labels; 390 × 844 mobile Chromium and WebKit confirmed responsive stacking, map controls, layer switching, 81 labels and no horizontal overflow. All tested engines reported zero console errors.
@@ -111,11 +115,12 @@ style.css                      Responsive interface styles
 app.js                         Map, calculation, interaction, and chart logic
 data/provinces.geojson         81 local provincial geometries (EPSG:4326)
 data/population-2007-2025.json Local ADNKS population series
-data/districts-2024-2025.geojson Local TÜİK ADNKS district series and district geometries
+data/districts-2007-2025.geojson Local TÜİK ADNKS district series and district geometries
 data/density-areas.json         Province and district areas used for density calculations
 lib/                           Vendored Leaflet 1.9.4 and Chart.js 4.4.7
 scripts/prepare_data.py        Reproducible data conversion
 scripts/prepare_district_data.py Reproducible district-data conversion
+scripts/prepare_district_history.js Reproducible district-history join and cross-check
 scripts/prepare_tuik_raw.py    Direct official TÜİK T16/T22 CSV conversion
 scripts/validate_data.py       Dataset integrity test
 draft-report.pdf               Submission-ready draft copy of the project report

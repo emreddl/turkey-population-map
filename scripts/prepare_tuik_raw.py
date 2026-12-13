@@ -70,7 +70,10 @@ def main():
     (args.data_dir / "population-2007-2025.json").write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     if args.t22:
-        districts = json.loads((args.data_dir / "districts-2024-2025.geojson").read_text(encoding="utf-8"))
+        district_path = args.data_dir / "districts-2007-2025.geojson"
+        districts = json.loads(district_path.read_text(encoding="utf-8"))
+        district_years = districts["metadata"]["years"]
+        year_indexes = {year: district_years.index(year) for year in (2024, 2025)}
         by_province = {}
         for feature in districts["features"]:
             by_province.setdefault(feature["properties"]["provinceCode"], {})[norm(feature["properties"]["name"])] = feature
@@ -110,14 +113,16 @@ def main():
             if not feature and name.startswith(norm(current["provinces"][code]["name"])):
                 feature = candidates.get(name[len(norm(current["provinces"][code]["name"])):])
             if feature and set(series) == {2024, 2025}:
-                feature["properties"]["values"] = [series[2024], series[2025]]
+                for year in (2024, 2025):
+                    feature["properties"]["values"][year_indexes[year]] = series[year]
                 matched += 1
         if matched != 973:
             raise ValueError(f"Official T22 joined {matched}/973 districts; output was not written")
         districts["metadata"]["populationSource"] = "Türkiye Statistical Institute (TÜİK), ADNKS official bulk CSV, DF_ADNKS_T22"
         districts["metadata"]["rawInput"] = args.t22.name
-        (args.data_dir / "districts-2024-2025.geojson").write_text(json.dumps(districts, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Prepared official TÜİK raw CSV output: 81 provinces × {len(years)} years" + (" and 973 districts × 2 years" if args.t22 else ""))
+        districts["metadata"]["recentCrossCheck"] = "2024–2025 values refreshed from TÜİK official bulk CSV, DF_ADNKS_T22"
+        district_path.write_text(json.dumps(districts, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Prepared official TÜİK raw CSV output: 81 provinces × {len(years)} years" + (" and refreshed 973 districts for 2024–2025" if args.t22 else ""))
 
 
 if __name__ == "__main__":
