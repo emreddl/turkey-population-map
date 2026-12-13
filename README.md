@@ -39,6 +39,7 @@ The local background uses nearby land geometry and subtle country borders from N
 - Shows the active layer in a compact map badge, provides metric and population values on hover, and visually subdues unselected areas after a province or district is chosen.
 - Uses a consistent visual system for zoom, layer and scale controls, with smooth colour transitions when the active indicator changes.
 - Uses fixed change classes. Positive bands are 0–10%, 10–20%, 20–30%, 30–40%, 40–50%, 50–60%, and ≥60%; green gets darker as the increase rises. Negative changes use contrasting red shades.
+- Uses graduated green and red classes for absolute population change as well. Province and district views have separate fixed breakpoints so their different population scales remain readable; darker shades indicate a larger gain or loss.
 - Provides Turkish-character-aware, case-insensitive province search, selected-province details, and an annual 2007–2025 Chart.js trend line.
 - Lets the user open a selected province's district layer. The local TÜİK district series covers 2024 and 2025, so the application sets that comparison period automatically and shows permanent district labels.
 - Provides a population-density indicator for both provinces and districts. Density uses the selected end-year population divided by the matching OSM-derived geodesic boundary area in km².

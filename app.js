@@ -21,13 +21,30 @@
     { max: 1000, color: '#24713b', label: '500 to < 1,000' },
     { max: Infinity, color: '#0b4020', label: '≥ 1,000' }
   ];
-  const ABSOLUTE_COLORS = [
-    { max: -100000, color: '#b72f43', label: '< −100,000' },
-    { max: 0, color: '#efc0c6', label: '−100,000 to < 0' },
-    { max: 25000, color: '#edf5e9', label: '0 to < 25,000' },
-    { max: 100000, color: '#b9dda9', label: '25,000 to < 100,000' },
-    { max: 500000, color: '#63ad62', label: '100,000 to < 500,000' },
+  const ABSOLUTE_PROVINCE_COLORS = [
+    { max: -50000, color: '#7a1022', label: '< −50,000' },
+    { max: -25000, color: '#a82336', label: '−50,000 to < −25,000' },
+    { max: -10000, color: '#c43d4d', label: '−25,000 to < −10,000' },
+    { max: -2500, color: '#df7c87', label: '−10,000 to < −2,500' },
+    { max: 0, color: '#f1c6ca', label: '−2,500 to < 0' },
+    { max: 2500, color: '#edf5e9', label: '0 to < 2,500' },
+    { max: 10000, color: '#c9e6bd', label: '2,500 to < 10,000' },
+    { max: 25000, color: '#98cf8a', label: '10,000 to < 25,000' },
+    { max: 100000, color: '#63ad62', label: '25,000 to < 100,000' },
+    { max: 500000, color: '#398445', label: '100,000 to < 500,000' },
     { max: Infinity, color: '#0b4020', label: '≥ 500,000' }
+  ];
+  const ABSOLUTE_DISTRICT_COLORS = [
+    { max: -10000, color: '#7a1022', label: '< −10,000' },
+    { max: -2500, color: '#a82336', label: '−10,000 to < −2,500' },
+    { max: -1000, color: '#c43d4d', label: '−2,500 to < −1,000' },
+    { max: -250, color: '#df7c87', label: '−1,000 to < −250' },
+    { max: 0, color: '#f1c6ca', label: '−250 to < 0' },
+    { max: 250, color: '#edf5e9', label: '0 to < 250' },
+    { max: 1000, color: '#c9e6bd', label: '250 to < 1,000' },
+    { max: 2500, color: '#98cf8a', label: '1,000 to < 2,500' },
+    { max: 10000, color: '#63ad62', label: '2,500 to < 10,000' },
+    { max: Infinity, color: '#0b4020', label: '≥ 10,000' }
   ];
   const ANNUALISED_COLORS = [
     { max: -1, color: '#b72f43', label: '< −1%' },
@@ -90,7 +107,7 @@
   function indicatorConfig() {
     const configs = {
       percent: { heading: 'Population change (%)', helper: viewMode === 'districts' ? 'District change, 2024–2025.' : 'Cumulative change over the selected period.', palette: COLORS },
-      absolute: { heading: 'Absolute population change', helper: 'End-year population minus start-year population.', palette: ABSOLUTE_COLORS },
+      absolute: { heading: 'Absolute population change', helper: 'Green shows population gain, red shows loss; darker shades mean a larger absolute change.', palette: viewMode === 'districts' ? ABSOLUTE_DISTRICT_COLORS : ABSOLUTE_PROVINCE_COLORS },
       annualized: { heading: 'Annualised change (% per year)', helper: 'Compound annual rate, comparable across periods of different length.', palette: ANNUALISED_COLORS },
       density: { heading: 'Population density (people/km²)', helper: viewMode === 'districts' ? '2025 district population per km².' : 'Selected end-year population per km².', palette: DENSITY_COLORS }
     };
@@ -98,7 +115,9 @@
   }
   function indicatorValue(feature) {
     if (indicator === 'density') return densityForFeature(feature);
-    return statsForFeature(feature)?.[indicator];
+    const summary = statsForFeature(feature);
+    if (indicator === 'absolute') return summary?.difference;
+    return summary?.[indicator];
   }
   function showHover(feature) {
     const selected = viewMode === 'districts' ? selectedDistrictCode : selectedCode;
@@ -316,7 +335,7 @@
   }
   function exportDescription() {
     if (indicator === 'density') return 'Colour and numeric labels show end-year population per square kilometre; darker green means greater density.';
-    if (indicator === 'absolute') return 'Colour and numeric labels show the population gained or lost between the selected years.';
+    if (indicator === 'absolute') return 'Colour and numeric labels show the population gained or lost between the selected years; darker green or red means a larger absolute change.';
     if (indicator === 'annualized') return 'Colour and numeric labels show the compound average population change per year.';
     return 'Colour and numeric labels show cumulative population change; green indicates growth and red indicates decline.';
   }
